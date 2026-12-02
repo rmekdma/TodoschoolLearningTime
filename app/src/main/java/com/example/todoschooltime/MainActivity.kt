@@ -616,9 +616,9 @@ private class TodoSchoolClient {
     )
 
     private val subjects = listOf(
-        Subject("한글", "/v3/todohangeul/user", "/v3/todoschool/report/daily/hangeul"),
-        Subject("수학", "/v3/math/user", "/v3/todoschool/report/daily/math"),
-        Subject("영어", "/v3/english/user", "/v3/todoschool/report/daily/english"),
+        Subject("한글", "/v4/todohangeul/user", "/v4/todoschool/report/daily/hangeul"),
+        Subject("수학", "/v4/math/user", "/v4/todoschool/report/daily/math"),
+        Subject("영어", "/v4/english/user", "/v4/todoschool/report/daily/english"),
     )
 
     fun load(email: String, password: String, date: LocalDate = DateHelper.today()): LearningResult {
@@ -700,7 +700,7 @@ private class TodoSchoolClient {
             .put("password", password)
 
         try {
-            return post("/v3/account/signin", body, null) as? JSONObject
+            return post(SIGNIN_PATH, body, null) as? JSONObject
                 ?: throw AuthenticationException("로그인 응답 형식이 예상과 다릅니다.")
         } catch (e: HttpException) {
             if (e.statusCode == 401 || e.statusCode == 403) {
@@ -731,7 +731,7 @@ private class TodoSchoolClient {
 
             val json = JSONObject(responseText)
             if (!json.optBoolean("result", false)) {
-                if (path == "/v3/account/signin") throw AuthenticationException("로그인에 실패했습니다.")
+                if (path == SIGNIN_PATH) throw AuthenticationException("로그인에 실패했습니다.")
                 return null
             }
             return json.opt("data")
@@ -742,6 +742,9 @@ private class TodoSchoolClient {
 
     companion object {
         private const val API_BASE = "https://api.todomath.com"
+
+        // post()가 이 경로로 로그인 실패를 판별하므로, 호출부와 비교부가 반드시 같은 값을 써야 한다.
+        private const val SIGNIN_PATH = "/v4/account/signin"
     }
 }
 
